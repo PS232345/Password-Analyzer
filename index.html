@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Password Analyzer Dashboard</title>
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <link rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+
+<body>
+
+<div class="sidebar">
+
+    <div class="logo">
+        <i class="fa-solid fa-shield-halved"></i>
+    </div>
+
+    <ul>
+
+        <li class="active">
+            <i class="fa-solid fa-chart-line"></i>
+            Dashboard
+        </li>
+
+        <li>
+            <i class="fa-solid fa-lock"></i>
+            Analyzer
+        </li>
+
+        <li>
+            <i class="fa-solid fa-key"></i>
+            Generator
+        </li>
+
+        <li>
+            <i class="fa-solid fa-shield"></i>
+            Security
+        </li>
+
+    </ul>
+
+</div>
+
+<div class="main">
+
+    <div class="topbar">
+
+        <h2>Password Analyzer Dashboard</h2>
+
+        <div class="user">
+            <i class="fa-solid fa-user"></i>
+        </div>
+
+    </div>
+
+    <div class="dashboard-grid">
+
+        <div class="card large-card">
+
+            <h3>Password Analysis</h3>
+
+            <form method="POST">
+
+                <div class="password-container">
+
+                    <input
+                        type="password"
+                        name="password"
+                        id="password"
+                        placeholder="Enter password"
+                        required>
+
+                    <button
+                        type="button"
+                        class="eye-btn"
+                        onclick="togglePassword()">
+
+                        <i class="fa-solid fa-eye"></i>
+
+                    </button>
+
+                </div>
+
+                <button
+                    type="submit"
+                    class="analyze-btn">
+
+                    Analyze Password
+
+                </button>
+
+            </form>
+
+            {% if result %}
+
+            <div class="strength-section">
+
+                {% if result.strength == "Strong" %}
+<h2 class="strong">{{ result.strength }}</h2>
+
+{% elif result.strength == "Medium" %}
+<h2 class="medium">{{ result.strength }}</h2>
+
+{% else %}
+<h2 class="weak">{{ result.strength }}</h2>
+{% endif %}
+
+                {% if result.strength == "Strong" %}
+<div class="progress-fill strong-fill"></div>
+
+{% elif result.strength == "Medium" %}
+<div class="progress-fill medium-fill"></div>
+
+{% else %}
+<div class="progress-fill weak-fill"></div>
+{% endif %}
+
+                <p>
+                    Security Score:
+                    {{ result.score }}/100
+                </p>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+        <div class="card stat-card">
+
+            <h4>Password Length</h4>
+
+            {% if result %}
+            <h1>{{ result.length }}</h1>
+            {% else %}
+            <h1>--</h1>
+            {% endif %}
+
+        </div>
+
+        <div class="card stat-card">
+
+            <h4>Entropy</h4>
+
+            {% if result %}
+            <h1>{{ result.entropy }}</h1>
+            {% else %}
+            <h1>--</h1>
+            {% endif %}
+
+        </div>
+
+        <div class="card chart-card">
+
+            <h3>Security Score</h3>
+
+            <canvas id="securityChart"></canvas>
+
+        </div>
+
+        <div class="card recommendations">
+
+            <h3>Recommendations</h3>
+
+            {% if result %}
+
+            <ul>
+
+                {% for item in result.suggestions %}
+
+                <li>
+                    <i class="fa-solid fa-circle-check"></i>
+                    {{ item }}
+                </li>
+
+                {% endfor %}
+
+            </ul>
+
+            {% else %}
+
+            <p>
+                Analyze a password to see recommendations.
+            </p>
+
+            {% endif %}
+
+        </div>
+
+        <div class="card generator-card">
+
+            <h3>Password Generator</h3>
+
+            <div class="generated-password">
+
+                {{ generated_password }}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script
+src="{{ url_for('static', filename='script.js') }}">
+</script>
+
+</body>
+</html>
